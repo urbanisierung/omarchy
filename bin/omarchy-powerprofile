@@ -8,7 +8,7 @@
 #   list              print the selectable profiles
 #   set <profile>     switch to <profile>
 #   toggle            cycle power-saver -> balanced -> performance -> ...
-#   lock              save the current profile and drop to power-saver
+#   lock              save the current profile and switch to balanced
 #   unlock            restore the profile saved by `lock`
 #   boot              choose a profile from AC/battery state at login
 
@@ -73,16 +73,16 @@ cmd_set() {
 cmd_lock() {
   local current
   current="$(get_profile)"
-  # Already saving power: don't stash a value and don't switch (no-op).
-  if [[ "$current" == "power-saver" ]]; then
+  # Already balanced: don't stash a value and don't switch (no-op).
+  if [[ "$current" == "balanced" ]]; then
     exit 0
   fi
   echo "$current" >"$STATE_FILE"
-  set_profile power-saver
+  set_profile balanced
 }
 
 cmd_unlock() {
-  # No stash means we were already on power-saver when locked.
+  # No stash means we were already on balanced when locked.
   if [[ ! -f "$STATE_FILE" ]]; then
     exit 0
   fi
