@@ -74,6 +74,24 @@ Authentication, display-off behavior, and power profiles are unchanged.
 
 Tests: `python3 -m unittest discover -s tests`.
 
+## Terminal and repository tools
+
+These command-line helpers are available from the terminal:
+
+- **`bt`** shares a terminal in a browser using `ttyd` and `tmux`.
+  - `bt --share [name]` starts a read-only browser view; type in your terminal.
+  - `bt --present [name]` lets you type from either the browser or terminal.
+  - The command prints the browser URL. Session names default to `presentation`.
+    Use `bt --list` to see active sessions, `bt --kill NAME` to stop one, or
+    `bt --kill` to stop all sessions. Closing the browser does not stop a session.
+- **`ee`** opens a terminal interface for environment files in
+  `~/.config/envvars`. Navigate and preview files, press **Enter** to source a
+  file, **Ctrl+E** to edit it, **Ctrl+R** for a report, and **Esc** to quit.
+- **`eee`** opens the repository usage report. Use it to browse repository
+  history and usage; **Esc** goes back or exits.
+
+Run `bt --help` for its options. `bt` requires `ttyd`, `tmux`, and `lsof`.
+
 ## Keyboard shortcuts
 
 **Super+K** opens a searchable native shortcut library with categories, readable
