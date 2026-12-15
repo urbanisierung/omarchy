@@ -253,6 +253,7 @@ def describe(action, command, combo, submap):
         ("makoctl dismiss", "Tools", "Dismiss current notification"),
         ("makoctl invoke", "Tools", "Open notification actions"),
         ("kaihuman-palette-toggle", "Tools", "Toggle Kaihuman palette"),
+        ("magic palette toggle", "Tools", "Toggle magic palette"),
         ("copyq", "Tools", "Toggle CopyQ clipboard history"),
         ("clipse", "Tools", "Open Clipse clipboard history"),
         ("spotlight.sh", "Tools", "Open Spotlight search"),
