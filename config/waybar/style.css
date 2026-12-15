@@ -17,6 +17,7 @@
 }
 
 #custom-dropbox,
+#custom-github-approve,
 #cpu,
 #power-profiles-daemon,
 #battery,
@@ -26,6 +27,15 @@
 #clock {
   min-width: 12px;
   margin-right: 13px;
+}
+
+#custom-github-approve.none {
+  min-width: 0;
+  margin-right: 0;
+}
+
+#custom-github-approve.pending {
+  color: #e5484d;
 }
 
 tooltip {
