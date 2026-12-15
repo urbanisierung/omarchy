@@ -1,4 +1,5 @@
 #!/bin/bash
+# Switch to the next theme, or to the theme named by $1.
 
 THEMES_DIR="$HOME/.config/omarchy/themes/"
 CURRENT_THEME_LINK="$HOME/.config/omarchy/current/theme"
@@ -26,6 +27,15 @@ done
 # Get next theme (wrap around)
 NEXT_INDEX=$(((INDEX + 1) % TOTAL))
 NEW_THEME=${THEMES[$NEXT_INDEX]}
+
+# Optional argument: switch to the named theme instead of the next one.
+if [[ -n "${1:-}" ]]; then
+  if [[ "$1" == */* || ! -d "$THEMES_DIR$1" ]]; then
+    echo "Unknown theme: $1" >&2
+    exit 2
+  fi
+  NEW_THEME="$THEMES_DIR$1"
+fi
 NEW_THEME_NAME=$(basename "$NEW_THEME")
 
 # Set current theme

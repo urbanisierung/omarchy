@@ -167,12 +167,29 @@ manage_reminder() {
   local id="$1" label="$2" action
   action=$(printf '%s\n' "✖ Cancel reminder" "← Back" | wofi_menu "$label") || true
   if [ "$action" = "✖ Cancel reminder" ]; then
-    systemctl --user stop "omarchy-remind-$id.timer" >/dev/null 2>&1 || true
-    systemctl --user stop "omarchy-remind-$id.service" >/dev/null 2>&1 || true
-    systemctl --user reset-failed "omarchy-remind-$id.service" >/dev/null 2>&1 || true
-    rm -f "$STATE_DIR/$id"
+    cancel_reminder "$id"
     notify-send -u low -a "Reminder" "Reminder cancelled" "$label"
   fi
+}
+
+cancel_reminder() {
+  local id="$1"
+  systemctl --user stop "omarchy-remind-$id.timer" >/dev/null 2>&1 || true
+  systemctl --user stop "omarchy-remind-$id.service" >/dev/null 2>&1 || true
+  systemctl --user reset-failed "omarchy-remind-$id.service" >/dev/null 2>&1 || true
+  rm -f "$STATE_DIR/$id"
+}
+
+# add "SPEC [MESSAGE]" -> schedules without a menu; prints "id<TAB>In <span> · msg".
+add_reminder() {
+  local input="$*" spec msg secs id
+  spec="${input%% *}"
+  msg="${input#* }"
+  [ "$msg" = "$input" ] && msg=""
+  [ -z "$msg" ] && msg="Time's up"
+  secs=$(spec_to_secs "$spec") || { echo "Invalid time: $spec" >&2; return 2; }
+  id=$(schedule "$secs" "$msg") || { echo "Failed to schedule" >&2; return 1; }
+  printf '%s\tIn %s · %s\n' "$id" "$(fmt_span "$secs")" "$msg"
 }
 
 # Hidden subcommand: fire a reminder (invoked by the systemd timer).
@@ -180,6 +197,17 @@ if [ "${1:-}" = "__fire" ]; then
   do_fire "${2:-}"
   exit 0
 fi
+
+# Non-interactive subcommands (used by the magic palette plugin, see palette/):
+#   add <time> [message]   schedule a reminder
+#   list                   "id<TAB>display" per pending reminder
+#   cancel <id>            cancel a pending reminder
+case "${1:-}" in
+  add) shift; add_reminder "$@"; exit $? ;;
+  list) list_active; exit 0 ;;
+  cancel) [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "usage: omarchy-remind cancel <id>" >&2; exit 2; }
+    cancel_reminder "$2"; exit 0 ;;
+esac
 
 for cmd in wofi systemd-run systemctl notify-send; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Error: $cmd is required." >&2; exit 1; }
