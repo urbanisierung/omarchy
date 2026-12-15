@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # Waybar helper for the GitHub "PRs to approve" indicator.
-#   (no args)   print waybar JSON from `magic palette github status --waybar`
+#   (no args)   print waybar JSON from `magic palette github status --waybar --notify`
+#               (a desktop notification once per PR that becomes ready to approve)
 #   sync        force a refresh, then signal waybar (SIGRTMIN+8)
 #   open        open the palette in GitHub mode
 # Silent no-op output when `magic` is not installed.
@@ -22,7 +23,7 @@ case "${1:-}" in
     exec magic palette github open
     ;;
   *)
-    magic palette github status --waybar 2>/dev/null | head -n1 || true
+    magic palette github status --waybar --notify 2>/dev/null | head -n1 || true
     ;;
 esac
 exit 0
