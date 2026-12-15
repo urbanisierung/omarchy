@@ -103,6 +103,37 @@ maintaining a second list. JSON export is available in the window and through
 See [the shortcut catalog guide](docs/keybindings.md) for discovery rules,
 custom descriptions, JSON fields, and headless usage.
 
+## Magic palette plugin
+
+This repository is a [magic](https://github.com/boringdevtools/magic) palette
+marketplace. Install the `omarchy` plugin with one command:
+
+```sh
+magic palette plugin add urbanisierung/omarchy
+```
+
+The plugin reads data from the omarchy checkout (`$OMARCHY_PATH`, default
+`~/.local/share/omarchy`). Type `>` and a prefix in the palette:
+
+| Prefix | Mode | Source | Enter |
+| --- | --- | --- | --- |
+| `kb` | Keybindings | `omarchy-show-keybindings --json` | copy the keys |
+| `cm` | Useful commands | `omarchy-show-commands` | run (Ctrl+Y copies) |
+| `pm` | Prompts | `omarchy-show-prompts` files | copy the prompt |
+| `gb` | GitHub repos | `~/.config/eee/counts` | open on github.com; Tab shows sub views |
+| `rm` | Reminders | `omarchy-remind add/list/cancel` | `25m tea` schedules; a pending one cancels |
+| `th` | Themes | `~/.config/omarchy/themes` | switch (`omarchy-theme-next <name>`) |
+| `cp` | Claude Desktop profiles | `omarchy-claude-desktop` | focus or start the profile |
+| `om` | Omarchy actions (also in root search) | `bin/` scripts | run it |
+
+Magic already has built-in modes for Claude usage (`u`), Claude Code sessions
+(`c`), power profiles (`z`), eee repos (`eee`), env files (`ee`), GitHub PRs
+(`pr`), translation (`t`), and apps, files, and bookmarks. The plugin does not
+duplicate them.
+
+After a change in `palette/`, run `tools/palette_index.py` to update
+`palette-index.toml`.
+
 ## License
 
 Omarchy is released under the [MIT License](https://opensource.org/licenses/MIT).
