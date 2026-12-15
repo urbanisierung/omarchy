@@ -1,0 +1,70 @@
+# magic palette plugin: the omarchy bin/ menus (wofi) as palette modes.
+# Data comes from the omarchy checkout: $OMARCHY_PATH, default ~/.local/share/omarchy.
+schema = 1
+protocol = 1
+name = "omarchy"
+version = "0.1.0"
+summary = "Omarchy menus in the palette: keybindings, commands, prompts, repos, reminders, themes, Claude profiles"
+runtime = "exec"
+exec = ["python3", "./omarchy_palette.py"]
+
+[permissions]
+run = ["bash", "ghostty", "hyprctl", "systemctl", "systemd-run", "omarchy-remind", "omarchy-theme-next", "swaybg-next", "omarchy-airpods-toggle", "transcribe.sh", "omarchy-show-keybindings", "omarchy-sync-applications", "omarchy-update", "claude-desktop-unofficial"]
+fs = ["$HOME/.local/share/omarchy", "$HOME/.config/omarchy", "$HOME/.config/eee", "$XDG_STATE_HOME/omarchy-remind", "$HOME/.claude-instances"]
+
+[[mode]]
+id = "keys"
+prefix = "kb"
+title = "Keybindings"
+placeholder = "Search shortcuts: key, action or category"
+history = true
+preview = true
+
+[[mode]]
+id = "commands"
+prefix = "cm"
+title = "Useful commands"
+placeholder = "Enter runs, Ctrl+Y copies"
+history = true
+
+[[mode]]
+id = "prompts"
+prefix = "pm"
+title = "Prompts"
+placeholder = "Enter copies the prompt"
+history = true
+preview = true
+
+[[mode]]
+id = "repos"
+prefix = "gb"
+title = "GitHub repos (browser)"
+placeholder = "Enter opens on github.com, Tab lists issues, PRs, actions…"
+history = true
+
+[[mode]]
+id = "remind"
+prefix = "rm"
+title = "Reminders"
+placeholder = "25m tea · 1h30m call · 14:30 standup"
+history = true
+
+[[mode]]
+id = "themes"
+prefix = "th"
+title = "Omarchy themes"
+history = true
+
+[[mode]]
+id = "claude"
+prefix = "cp"
+title = "Claude Desktop profiles"
+history = true
+
+[[mode]]
+id = "actions"
+prefix = "om"
+title = "Omarchy actions"
+placeholder = "Theme, background, AirPods, dictation, update…"
+history = true
+main = true
