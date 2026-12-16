@@ -9,10 +9,10 @@
     "custom/recorder"
   ],
   "modules-center": [
-    "clock"
+    "clock",
+    "custom/github-approve"
   ],
   "modules-right": [
-    "custom/github-approve",
     "custom/dropbox",
     "bluetooth",
     "network",
