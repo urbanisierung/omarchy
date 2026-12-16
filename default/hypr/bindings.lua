@@ -40,7 +40,7 @@ hl.bind("SUPER + X", hl.dsp.exec_cmd("code -enable-features=UseOzonePlatform --o
 
 hl.bind("SUPER + space", hl.dsp.exec_cmd("pkill wofi || wofi --show drun --sort-order=alphabetical"))
 
-hl.bind("SUPER + D", hl.dsp.exec_cmd("pkill wofi || wofi --show drun --sort-order=alphabetical"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("PATH=\"$HOME/.local/bin:$PATH\" magic palette toggle"))
 
 hl.bind("SUPER + SHIFT + SPACE", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
 
@@ -69,7 +69,7 @@ hl.bind("SHIFT + CTRL + M", hl.dsp.exec_cmd("copyq toggle"))
 
 hl.bind("SHIFT + CTRL + J", hl.dsp.exec_cmd("PATH=\"$HOME/.local/bin:$PATH\" kaihuman-palette-toggle"))
 
-hl.bind("SHIFT + CTRL + K", hl.dsp.exec_cmd("PATH=\"$HOME/.local/bin:$PATH\" magic palette toggle"))
+hl.bind("SHIFT + CTRL + K", hl.dsp.exec_cmd("pkill wofi || wofi --show drun --sort-order=alphabetical"))
 
 -- bind = SUPER, W, killactive,
 
