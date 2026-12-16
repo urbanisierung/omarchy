@@ -302,6 +302,9 @@ def describe(action, command, combo, submap):
             if " +" in command
             else "Decrease Apple display brightness",
         ),
+        ("magic shot region", "Screenshots", "Screenshot a region (magic shot)"),
+        ("magic shot window", "Screenshots", "Screenshot a window (magic shot)"),
+        ("magic shot screen", "Screenshots", "Screenshot a display (magic shot)"),
         ("satty", "Screenshots", "Capture and annotate a region"),
         ("hyprshot -m region", "Screenshots", "Screenshot a region"),
         ("hyprshot -m window", "Screenshots", "Screenshot a window"),

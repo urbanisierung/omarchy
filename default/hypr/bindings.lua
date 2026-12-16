@@ -283,13 +283,13 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true 
 
 -- Screenshots
 
-hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("grim -g \"$(slurp)\" -t ppm - | satty --filename - --fullscreen --output-filename ~/Pictures/Screenshots/satty-$(date '+%Y%m%d-%H:%M:%S').png  --copy-command \"wl-copy\" --early-exit"))
+hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("PATH=\"$HOME/.local/bin:$PATH\" magic shot region"))
 
-hl.bind("PRINT", hl.dsp.exec_cmd("hyprshot -m region"))
+hl.bind("PRINT", hl.dsp.exec_cmd("PATH=\"$HOME/.local/bin:$PATH\" magic shot region"))
 
-hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("hyprshot -m window"))
+hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd("PATH=\"$HOME/.local/bin:$PATH\" magic shot window"))
 
-hl.bind("CTRL + PRINT", hl.dsp.exec_cmd("hyprshot -m output"))
+hl.bind("CTRL + PRINT", hl.dsp.exec_cmd("PATH=\"$HOME/.local/bin:$PATH\" magic shot screen"))
 
 -- Color picker
 
