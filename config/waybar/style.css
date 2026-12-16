@@ -29,13 +29,20 @@
   margin-right: 13px;
 }
 
+/* PR indicator, right of the clock: always visible, so a failing check is not mistaken for
+   "nothing to approve". none = dim glyph, pending = glyph + count, error = glyph + "!". */
 #custom-github-approve.none {
-  min-width: 0;
-  margin-right: 0;
+  opacity: 0.45;
 }
 
 #custom-github-approve.pending {
   color: #e5484d;
+  font-weight: bold;
+}
+
+#custom-github-approve.error {
+  color: #f5a524;
+  font-weight: bold;
 }
 
 tooltip {

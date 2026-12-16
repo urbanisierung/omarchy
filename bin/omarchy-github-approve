@@ -2,7 +2,8 @@
 
 # Waybar helper for the GitHub "PRs to approve" indicator.
 #   (no args)   print waybar JSON from `magic palette github status --waybar --notify`
-#               (a desktop notification once per PR that becomes ready to approve)
+#               (a desktop notification once per PR that becomes ready to approve);
+#               stderr goes to $XDG_STATE_HOME/omarchy/github-approve.log (last run only)
 #   sync        force a refresh, then signal waybar (SIGRTMIN+8)
 #   open        open the palette in GitHub mode
 # Silent no-op output when `magic` is not installed.
@@ -23,7 +24,9 @@ case "${1:-}" in
     exec magic palette github open
     ;;
   *)
-    magic palette github status --waybar --notify 2>/dev/null | head -n1 || true
+    log="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/github-approve.log"
+    mkdir -p "${log%/*}"
+    magic palette github status --waybar --notify 2>"$log" | head -n1 || true
     ;;
 esac
 exit 0
