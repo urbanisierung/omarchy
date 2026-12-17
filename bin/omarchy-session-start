@@ -1,0 +1,22 @@
+#!/bin/bash
+# Start the user session target and (re)start the portals in the right order.
+# Called first from the hyprland.start handler. Never stops anything; exit 0.
+
+dbus-update-activation-environment --systemd \
+  WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE ||
+  echo "omarchy-session-start: dbus-update-activation-environment failed" >&2
+
+# Hyprland >= 0.57 ships its own target; older versions use our shim.
+if systemctl --user cat hyprland-session.target >/dev/null 2>&1; then
+  target=hyprland-session.target
+else
+  target=omarchy-session.target
+fi
+systemctl --user start "$target" ||
+  echo "omarchy-session-start: could not start $target" >&2
+
+portals=(xdg-desktop-portal-hyprland.service xdg-desktop-portal.service)
+systemctl --user reset-failed "${portals[@]}" 2>/dev/null
+systemctl --user try-restart "${portals[@]}" ||
+  echo "omarchy-session-start: try-restart failed" >&2
+exit 0
