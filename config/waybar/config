@@ -186,9 +186,9 @@
     "return-type": "json",
     "interval": 300,
     "signal": 8,
-    "exec": "omarchy-github-approve",
-    "on-click": "omarchy-github-approve open",
-    "on-click-right": "omarchy-github-approve sync",
+    "exec": "$HOME/.local/share/omarchy/bin/omarchy-github-approve",
+    "on-click": "$HOME/.local/share/omarchy/bin/omarchy-github-approve open",
+    "on-click-right": "$HOME/.local/share/omarchy/bin/omarchy-github-approve sync",
     "tooltip": true
   },
   "custom/recorder": {

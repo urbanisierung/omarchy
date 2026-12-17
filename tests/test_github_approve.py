@@ -19,6 +19,12 @@ class GithubApproveTests(unittest.TestCase):
         self.assertEqual(mod["return-type"], "json")
         self.assertEqual(mod["interval"], 300)
         self.assertIsInstance(mod["signal"], int)
+        # Waybar starts from Hyprland's autostart, whose PATH has no omarchy bin dir: a bare
+        # command name is "not found" there and the module silently disappears.
+        script = "$HOME/.local/share/omarchy/bin/omarchy-github-approve"
+        self.assertEqual(mod["exec"], script)
+        self.assertEqual(mod["on-click"], script + " open")
+        self.assertEqual(mod["on-click-right"], script + " sync")
 
     def test_css_has_pending(self):
         css = (ROOT / "config/waybar/style.css").read_text()
