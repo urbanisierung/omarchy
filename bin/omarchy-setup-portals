@@ -35,7 +35,7 @@ profile="$HOME/.bash_profile"
 if [[ -f $profile ]]; then
   if grep -q '&& exec Hyprland$' "$profile"; then
     save "$profile"
-    sed -i 's#&& exec Hyprland$#\&\& exec ~/.local/share/omarchy/bin/omarchy-hyprland#' "$profile"
+    sed -i --follow-symlinks 's#&& exec Hyprland$#\&\& exec ~/.local/share/omarchy/bin/omarchy-hyprland#' "$profile"
     echo "changed: $profile"
   elif ! grep -q 'omarchy-hyprland' "$profile"; then
     echo "omarchy-setup-portals: $profile has a custom login line; start Hyprland with ~/.local/share/omarchy/bin/omarchy-hyprland yourself" >&2
