@@ -240,6 +240,33 @@ class SetupTests(unittest.TestCase):
         self.assertEqual((sb.home / ".bash_profile").read_bytes(), content.encode())
         self.assertIn(".bash_profile", r.stderr)
 
+    def test_zsh_login_files_rewritten(self):
+        for name, line in (
+            (".zprofile", "if [[ -z $DISPLAY && $TTY == /dev/tty1 ]]; then exec Hyprland; fi"),
+            (".zlogin", "[[ -z $DISPLAY && $(tty) == /dev/tty1 ]] && exec Hyprland"),
+        ):
+            with self.subTest(name=name):
+                sb = self.prepare()
+                (sb.home / ".bash_profile").unlink()
+                (sb.home / name).write_text("# zsh\n" + line + "\n")
+                r = sb.run("omarchy-setup-portals")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                text = (sb.home / name).read_text()
+                self.assertIn(WRAPPER_LINE, text)
+                self.assertNotRegex(text, r"exec Hyprland\b")
+                self.assertTrue(text.startswith("# zsh\n"))
+                self.assertNotIn("login line", r.stderr)
+                r2 = sb.run("omarchy-setup-portals")
+                self.assertEqual(r2.stdout.strip(), "")
+
+    def test_warns_when_no_login_file_starts_hyprland(self):
+        sb = self.prepare()
+        (sb.home / ".bash_profile").unlink()
+        (sb.home / ".zprofile").write_text("export A=1\n")
+        r = sb.run("omarchy-setup-portals")
+        self.assertEqual((sb.home / ".zprofile").read_text(), "export A=1\n")
+        self.assertIn("omarchy-hyprland", r.stderr)
+
     def test_start_only_inside_hyprland(self):
         sb = self.prepare()
         sb.run("omarchy-setup-portals")
