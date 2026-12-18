@@ -1,5 +1,6 @@
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -161,7 +162,7 @@ class WrapperTests(unittest.TestCase):
 class ConfigTests(unittest.TestCase):
     def test_xdph_conf(self):
         text = (ROOT / "config/hypr/xdph.conf").read_text()
-        self.assertNotIn("custom_picker_binary", text)
+        self.assertIn("custom_picker_binary = @OMARCHY_BIN@/omarchy-share-picker", text)
         self.assertIn("allow_token_by_default = true", text)
         self.assertIn("max_fps = 60", text)
         self.assertFalse((ROOT / "config/hypr/env.conf").exists())
@@ -208,8 +209,10 @@ class SetupTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(
             (h / ".config/hypr/xdph.conf").read_text(),
-            (ROOT / "config/hypr/xdph.conf").read_text(),
+            (ROOT / "config/hypr/xdph.conf").read_text().replace("@OMARCHY_BIN@", str(BIN)),
         )
+        self.assertIn(f"custom_picker_binary = {BIN}/omarchy-share-picker", (h / ".config/hypr/xdph.conf").read_text())
+        self.assertIn("restart xdg-desktop-portal-hyprland", sb.log.read_text())
         self.assertEqual(
             (h / ".config/systemd/user/omarchy-session.target").read_text(),
             (ROOT / "config/systemd/user/omarchy-session.target").read_text(),
@@ -287,6 +290,18 @@ class SetupTests(unittest.TestCase):
         sb.run("omarchy-setup-portals")
         self.assertTrue((sb.home / ".local/bin/zoomw").exists())
 
+    def test_bin_path_with_sed_specials(self):
+        sb = self.prepare()
+        tree = sb.root / "a&b#c\\d"
+        shutil.copytree(ROOT / "config", tree / "config")
+        (tree / "bin").mkdir()
+        shutil.copy(BIN / "omarchy-setup-portals", tree / "bin")
+        shutil.copy(BIN / "omarchy-session-start", tree / "bin")
+        r = subprocess.run([str(tree / "bin/omarchy-setup-portals")], env=sb.env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(f"custom_picker_binary = {tree}/bin/omarchy-share-picker", (sb.home / ".config/hypr/xdph.conf").read_text())
+        self.assertIn("interrupt", r.stdout)
+
     def test_restart_helper(self):
         sb = Sandbox(self)
         r = sb.run("omarchy-restart-portals")
@@ -297,6 +312,75 @@ class SetupTests(unittest.TestCase):
         )
 
 
+class PickerTests(unittest.TestCase):
+    def setup_picker(self, magic_rc=None, magic_out="magic-out"):
+        sb = Sandbox(self)
+        sb.env["PATH"] = f"{sb.fakes}:/usr/bin:/bin"
+        fake(sb.fakes / "hyprland-share-picker", 'echo "stock $* $XDPH_X" >> "$LOG"\necho "stock-out"\n')
+        if magic_rc is not None:
+            fake(
+                sb.fakes / "magic-palette",
+                f'echo "magic $*" >> "$LOG"\nprintf %s {shlex.quote(magic_out)}\nexit {magic_rc}\n',
+            )
+        return sb
+
+    def test_success_returns_magic_stdout(self):
+        sb = self.setup_picker(0, "[SELECTION]r/x\n")
+        r = sb.run("omarchy-share-picker", "a", "b")
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "[SELECTION]r/x\n")
+        self.assertEqual(sb.lines(), ["magic share-pick a b"])
+
+    def test_cancel_does_not_fall_back(self):
+        sb = self.setup_picker(1, "")
+        r = sb.run("omarchy-share-picker")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout, "")
+        self.assertEqual(len(sb.lines()), 1)
+
+    def test_falls_back_on_2_and_3(self):
+        for rc in (2, 3):
+            with self.subTest(rc=rc):
+                sb = self.setup_picker(rc)
+                r = sb.run("omarchy-share-picker", "x", XDPH_X="env")
+                self.assertEqual(r.returncode, 0)
+                self.assertEqual(r.stdout, "stock-out\n")
+                self.assertEqual(sb.lines()[-1], "stock x env")
+
+    def test_falls_back_on_crash_and_junk(self):
+        cases = [
+            (101, ""),
+            (134, ""),
+            (137, ""),
+            (139, ""),
+            (1, "junk\n"),
+            (0, "junk only\n"),
+        ]
+        for rc, out in cases:
+            with self.subTest(rc=rc, out=out):
+                sb = self.setup_picker(rc, out)
+                r = sb.run("omarchy-share-picker", "x")
+                self.assertEqual(r.returncode, 0)
+                self.assertEqual(r.stdout, "stock-out\n")
+
+    def test_selection_line_only_when_junk_around(self):
+        sb = self.setup_picker(0, "junk\n[SELECTION]r/x\nmore\n")
+        r = sb.run("omarchy-share-picker")
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "[SELECTION]r/x\n")
+
+    def test_falls_back_when_missing(self):
+        sb = self.setup_picker()
+        r = sb.run("omarchy-share-picker", "x")
+        self.assertEqual(r.stdout, "stock-out\n")
+        self.assertEqual(sb.lines(), ["stock x "])
+
+    def test_forced_stock(self):
+        sb = self.setup_picker(0, "[SELECTION]r/x\n")
+        r = sb.run("omarchy-share-picker", OMARCHY_SHARE_PICKER="stock")
+        self.assertEqual(r.stdout, "stock-out\n")
+
+
 class InstallerTests(unittest.TestCase):
     def test_installer_is_small(self):
         text = (ROOT / "install/zzz_window_picker.sh").read_text()
@@ -304,15 +388,21 @@ class InstallerTests(unittest.TestCase):
             self.assertNotIn(bad, text)
         self.assertIn("omarchy-setup-portals", text)
 
-    def test_one_new_migration(self):
-        files = sorted((ROOT / "migrations").glob("*.sh"))
+    def test_setup_migrations(self):
+        files = sorted((ROOT / "migrations").glob("*.sh"), key=lambda f: int(f.stem))
         new = [f for f in files if "omarchy-setup-portals" in f.read_text()]
-        self.assertEqual(len(new), 1)
-        self.assertEqual(new[0], files[-1])
-        self.assertRegex(new[0].name, r"^\d+\.sh$")
-        self.assertGreater(int(new[0].stem), int(files[-2].stem))
-        body = new[0].read_text()
-        self.assertNotRegex(body, r"\bexit\b|set -\w*e")
+        self.assertGreaterEqual(len(new), 2)
+        self.assertEqual(new[-1], files[-1])
+        for f in new:
+            self.assertRegex(f.name, r"^\d+\.sh$")
+            self.assertNotRegex(f.read_text(), r"\bexit\b|set -\w*e")
+        for a, b in zip(new, new[1:]):
+            self.assertGreater(int(b.stem), int(a.stem))
+        self.assertGreater(int(new[-1].stem), 1797580800)
+        self.assertEqual(len(new[-1].read_text().splitlines()), 2)
+
+    def test_scripts_parse_picker(self):
+        subprocess.run(["bash", "-n", str(BIN / "omarchy-share-picker")], check=True)
 
     def test_diag_read_only(self):
         text = (BIN / "omarchy-screenshare-diag").read_text()

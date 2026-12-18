@@ -1,0 +1,24 @@
+#!/bin/bash
+# xdph custom picker: magic-palette share-pick, else the stock hyprland-share-picker.
+# Only a [SELECTION] line, or exit 0/1 with empty stdout (cancel), is passed through; anything else falls back.
+find_magic() {
+  local c
+  c=$(command -v magic-palette 2>/dev/null) && { echo "$c"; return 0; }
+  for c in "$HOME/.local/bin/magic-palette"; do [[ -x $c ]] && { echo "$c"; return 0; }; done
+  c=$(command -v magic 2>/dev/null) && [[ -x "$(dirname "$c")/magic-palette" ]] && { echo "$(dirname "$c")/magic-palette"; return 0; }
+  return 1
+}
+
+if [[ ${OMARCHY_SHARE_PICKER:-} != stock ]] && mp=$(find_magic); then
+  out=$("$mp" share-pick "$@")
+  rc=$?
+  sel=$(printf '%s\n' "$out" | grep -m1 '^\[SELECTION\]')
+  if [[ -n $sel ]]; then
+    printf '%s\n' "$sel"
+    exit "$rc"
+  fi
+  if [[ -z $out ]] && ((rc == 0 || rc == 1)); then
+    exit "$rc"
+  fi
+fi
+exec hyprland-share-picker "$@"

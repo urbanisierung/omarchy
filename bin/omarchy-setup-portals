@@ -22,7 +22,15 @@ install_file() { # install_file <from> <to>
   echo "changed: $to"
 }
 
-install_file "$src/config/hypr/xdph.conf" "$HOME/.config/hypr/xdph.conf" || true
+rendered="$(mktemp)"
+trap 'rm -f "$rendered"' EXIT
+tpl=$(cat "$src/config/hypr/xdph.conf"; echo x)
+tpl=${tpl%x}
+printf '%s' "${tpl//@OMARCHY_BIN@/"$bindir"}" >"$rendered"
+if install_file "$rendered" "$HOME/.config/hypr/xdph.conf"; then
+  systemctl --user restart xdg-desktop-portal-hyprland.service || true
+  echo "note: restarted xdg-desktop-portal-hyprland; an active screen share is interrupted"
+fi
 install_file "$src/config/xdg-desktop-portal/hyprland-portals.conf" \
   "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" || true
 install_file "$src/config/systemd/user/omarchy-session.target" \
