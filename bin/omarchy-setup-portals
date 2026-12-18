@@ -31,15 +31,19 @@ if ((unit_changed)); then
   systemctl --user daemon-reload || echo "omarchy-setup-portals: daemon-reload failed" >&2
 fi
 
-profile="$HOME/.bash_profile"
-if [[ -f $profile ]]; then
-  if grep -q '&& exec Hyprland$' "$profile"; then
+# Login files of bash and zsh: rewrite "exec Hyprland" to the login wrapper.
+wrapped=0
+for profile in "$HOME/.bash_profile" "$HOME/.zprofile" "$HOME/.zlogin" "$HOME/.profile"; do
+  [[ -f $profile ]] || continue
+  if grep -Eq 'exec Hyprland($|[[:space:];])' "$profile"; then
     save "$profile"
-    sed -i --follow-symlinks 's#&& exec Hyprland$#\&\& exec ~/.local/share/omarchy/bin/omarchy-hyprland#' "$profile"
+    sed -E -i --follow-symlinks 's#exec Hyprland($|[[:space:];])#exec ~/.local/share/omarchy/bin/omarchy-hyprland\1#g' "$profile"
     echo "changed: $profile"
-  elif ! grep -q 'omarchy-hyprland' "$profile"; then
-    echo "omarchy-setup-portals: $profile has a custom login line; start Hyprland with ~/.local/share/omarchy/bin/omarchy-hyprland yourself" >&2
   fi
+  grep -q 'omarchy-hyprland' "$profile" && wrapped=1
+done
+if ((!wrapped)); then
+  echo "omarchy-setup-portals: no "exec omarchy-hyprland" login line in ~/.bash_profile, ~/.zprofile, ~/.zlogin or ~/.profile; start Hyprland with ~/.local/share/omarchy/bin/omarchy-hyprland yourself" >&2
 fi
 
 move_old() {
