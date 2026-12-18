@@ -1,6 +1,6 @@
 #!/bin/bash
 # xdph custom picker: magic-palette share-pick, else the stock hyprland-share-picker.
-# Exit 1 (cancel) is returned as is; missing binary, exit 2 (old binary) or 3 (UI failure) fall back.
+# Only a [SELECTION] line, or exit 0/1 with empty stdout (cancel), is passed through; anything else falls back.
 find_magic() {
   local c
   c=$(command -v magic-palette 2>/dev/null) && { echo "$c"; return 0; }
@@ -12,8 +12,12 @@ find_magic() {
 if [[ ${OMARCHY_SHARE_PICKER:-} != stock ]] && mp=$(find_magic); then
   out=$("$mp" share-pick "$@")
   rc=$?
-  if ((rc != 2 && rc != 3 && rc != 126 && rc != 127)); then
-    [[ -n $out ]] && printf '%s\n' "$out"
+  sel=$(printf '%s\n' "$out" | grep -m1 '^\[SELECTION\]')
+  if [[ -n $sel ]]; then
+    printf '%s\n' "$sel"
+    exit "$rc"
+  fi
+  if [[ -z $out ]] && ((rc == 0 || rc == 1)); then
     exit "$rc"
   fi
 fi
