@@ -1,0 +1,64 @@
+#!/bin/bash
+# Idempotent screen-sharing setup: portal configs, session target shim, login
+# wrapper. No sudo, no dnf. Prints one "changed:" line per change; warnings on stderr.
+set -euo pipefail
+
+src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+bindir="$src/bin"
+backup="$HOME/.local/state/omarchy/screenshare-backup"
+unit_changed=0
+
+save() { # save <file>: copy the old file once into the backup dir
+  mkdir -p "$backup"
+  [[ -e "$backup/$(basename "$1")" ]] || cp -p "$1" "$backup/$(basename "$1")"
+}
+
+install_file() { # install_file <from> <to>
+  local from=$1 to=$2
+  cmp -s "$from" "$to" 2>/dev/null && return 1
+  mkdir -p "$(dirname "$to")"
+  [[ -e $to ]] && save "$to"
+  cp "$from" "$to"
+  echo "changed: $to"
+}
+
+install_file "$src/config/hypr/xdph.conf" "$HOME/.config/hypr/xdph.conf" || true
+install_file "$src/config/xdg-desktop-portal/hyprland-portals.conf" \
+  "$HOME/.config/xdg-desktop-portal/hyprland-portals.conf" || true
+install_file "$src/config/systemd/user/omarchy-session.target" \
+  "$HOME/.config/systemd/user/omarchy-session.target" && unit_changed=1 || true
+if ((unit_changed)); then
+  systemctl --user daemon-reload || echo "omarchy-setup-portals: daemon-reload failed" >&2
+fi
+
+profile="$HOME/.bash_profile"
+if [[ -f $profile ]]; then
+  if grep -q '&& exec Hyprland$' "$profile"; then
+    save "$profile"
+    sed -i --follow-symlinks 's#&& exec Hyprland$#\&\& exec ~/.local/share/omarchy/bin/omarchy-hyprland#' "$profile"
+    echo "changed: $profile"
+  elif ! grep -q 'omarchy-hyprland' "$profile"; then
+    echo "omarchy-setup-portals: $profile has a custom login line; start Hyprland with ~/.local/share/omarchy/bin/omarchy-hyprland yourself" >&2
+  fi
+fi
+
+move_old() {
+  mkdir -p "$backup"
+  mv "$1" "$backup/$(basename "$1")"
+  echo "changed: moved $1 to $backup"
+}
+for f in "$HOME/.config/hypr/fix-portals.sh" "$HOME/.config/hypr/fix-screenshare.sh"; do
+  [[ -e $f ]] && move_old "$f"
+done
+zoomw="$HOME/.local/bin/zoomw"
+if [[ -f $zoomw ]] && grep -q killall "$zoomw"; then
+  move_old "$zoomw"
+fi
+
+command -v hyprland-share-picker >/dev/null ||
+  echo "omarchy-setup-portals: hyprland-share-picker not on PATH (comes with the xdg-desktop-portal-hyprland rpm)" >&2
+
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  "$bindir/omarchy-session-start" || true
+fi
+exit 0

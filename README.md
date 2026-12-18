@@ -103,6 +103,14 @@ maintaining a second list. JSON export is available in the window and through
 See [the shortcut catalog guide](docs/keybindings.md) for discovery rules,
 custom descriptions, JSON fields, and headless usage.
 
+## Screen sharing
+
+Chrome window/screen sharing needs the user session target and the portals.
+`omarchy-session-start` (first Hyprland autostart) starts `hyprland-session.target`
+or the `omarchy-session.target` shim; `omarchy-hyprland` (login wrapper) clears stale
+targets. `omarchy-restart-portals` restarts the portals; `omarchy-screenshare-diag`
+writes a read-only report to `~/screenshare-diag-<time>.txt`.
+
 ## Magic palette plugin
 
 This repository is a [magic](https://github.com/boringdevtools/magic) palette

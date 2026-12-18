@@ -1,0 +1,14 @@
+#!/bin/bash
+# Launch Hyprland with clean session targets before and after (stale targets and
+# portals from a crash or an earlier login would otherwise survive).
+
+stop() {
+  systemctl --user stop omarchy-session.target hyprland-session.target graphical-session.target 2>/dev/null
+}
+
+stop
+Hyprland "$@"
+code=$?
+stop
+systemctl --user unset-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE
+exit "$code"

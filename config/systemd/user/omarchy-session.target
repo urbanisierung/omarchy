@@ -1,0 +1,6 @@
+[Unit]
+Description=Omarchy Hyprland session (Hyprland < 0.57)
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target
+PropagatesStopTo=graphical-session.target

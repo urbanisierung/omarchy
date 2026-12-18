@@ -266,6 +266,8 @@ behavior. Apply settings after confirmed load and guard optional bindings.
 
 ## A12 — Screen-sharing setup applies broad historical workarounds
 
+**Resolved:** replaced by the idempotent `bin/omarchy-setup-portals`, the `omarchy-session.target` shim and the `omarchy-hyprland` login wrapper (plan: `docs/plans/screenshare-plan.md` in the magic repo).
+
 **P1 · Confirmed invasive behavior; present necessity unverified.**
 [zzz_window_picker.sh](../install/zzz_window_picker.sh) continues after dependency
 failures, uses `rpm --replacefiles` or `--allowerasing`, installs a nightly Rust

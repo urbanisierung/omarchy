@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Screen-sharing diagnostics (Fedora + Hyprland). Read-only: changes nothing.
+# Usage: omarchy-screenshare-diag   -> writes ~/screenshare-diag-<time>.txt
+# Optional: open Chrome, start a share attempt, then run it (portal logs get richer).
+set -u
+OUT="$HOME/screenshare-diag-$(date +%Y%m%d-%H%M%S).txt"
+exec > >(tee "$OUT") 2>&1
+s() { printf '\n===== %s =====\n' "$*"; }
+r() { printf '$ %s\n' "$*"; timeout "${T:-10}" bash -c "$*" 2>&1 | sed 's/^/  /' | head -n "${N:-80}"; }
+
+s system;   r 'cat /etc/os-release | grep -E "^(NAME|VERSION)="'; r 'uname -r'; r 'date -Is'
+s session
+for v in XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE DESKTOP_SESSION WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR XDG_DATA_DIRS XDG_CONFIG_DIRS GDK_BACKEND OZONE_PLATFORM CHROMIUM_FLAGS UWSM_APP_UNIT; do printf '  %s=%s\n' "$v" "${!v-<unset>}"; done
+r 'loginctl show-session $(loginctl list-sessions --no-legend | awk "/$USER/{print \$1; exit}") -p Type -p Desktop -p Service -p Class'
+r 'ps -o pid,args -C Hyprland,Hyprland-wrapped,hyprland,start-hyprland,uwsm 2>/dev/null'
+r 'pstree -s -p $(pgrep -x Hyprland | head -1) 2>/dev/null | head -3'
+r 'ls /usr/share/wayland-sessions/'
+s "systemd/dbus activation env"
+N=200 r 'systemctl --user show-environment | grep -E "^(XDG_|WAYLAND|DISPLAY|HYPR|DBUS|PATH=|GDK|QT_QPA)"'
+s versions
+r 'hyprctl version | head -6'
+r 'rpm -q hyprland xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal-gnome xdg-desktop-portal-wlr xdg-desktop-portal-kde xdg-desktop-portal-gnome pipewire wireplumber pipewire-pulseaudio hyprland-qtutils hyprland-preview-share-picker google-chrome-stable chromium 2>&1'
+r 'google-chrome --version; google-chrome-stable --version; chromium-browser --version'
+r 'dnf history list 2>/dev/null | head -15'
+r 'rpm -qa --last | grep -i -E "portal|pipewire|wireplumber|hyprland|chrome|chromium|aquamarine|hyprutils|hyprwayland|mutter|gnome-shell" | head -30'
+s "portal processes + units"
+r 'ps -eo pid,lstart,args | grep -E "[x]dg-desktop-portal|[p]ipewire|[w]ireplumber|[s]hare-picker"'
+for u in xdg-desktop-portal xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-desktop-portal-gnome xdg-desktop-portal-wlr pipewire wireplumber pipewire.socket; do N=12 r "systemctl --user status $u --no-pager"; done
+r 'ls -l /usr/libexec/xdg-desktop-portal* 2>&1'
+s "portal config"
+r 'ls -la /usr/share/xdg-desktop-portal/ /usr/share/xdg-desktop-portal/portals/ ~/.config/xdg-desktop-portal/ /etc/xdg-desktop-portal/ 2>&1'
+for f in /usr/share/xdg-desktop-portal/*.conf ~/.config/xdg-desktop-portal/*.conf /etc/xdg-desktop-portal/*.conf; do [ -f "$f" ] && r "cat '$f'"; done
+r 'cat /usr/share/xdg-desktop-portal/portals/hyprland.portal'
+r 'cat ~/.config/hypr/xdph.conf'
+r 'command -v hyprland-preview-share-picker hyprland-share-picker; ls -l ~/.cargo/bin/hyprland-preview-share-picker ~/.local/bin/*picker* 2>&1'
+r 'ls ~/.config/hyprland-preview-share-picker/ 2>&1; cat ~/.config/hyprland-preview-share-picker/config.yaml 2>&1 | head -40'
+s "hyprland config in use"
+r 'ls -la ~/.config/hypr/'
+r 'hyprctl systeminfo 2>&1 | head -30'
+r 'hyprctl configerrors 2>&1'
+r 'grep -rn -E "portal|dbus-update|import-environment|XDG_CURRENT|exec-once|fix-portals|fix-screenshare" ~/.config/hypr/ ~/.local/share/omarchy/default/hypr/ 2>/dev/null | grep -v "\.bak:"'
+r 'ls -l ~/.config/hypr/fix-portals.sh ~/.config/hypr/fix-screenshare.sh ~/.local/bin/zoomw 2>&1'
+s "dbus: portal interfaces"
+r 'busctl --user list --no-pager | grep -i -E "portal|pipewire"'
+r 'busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.ScreenCast version AvailableSourceTypes AvailableCursorModes'
+r 'busctl --user get-property org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.RemoteDesktop version AvailableDeviceTypes'
+r 'busctl --user introspect org.freedesktop.impl.portal.desktop.hyprland /org/freedesktop/portal/desktop --no-pager | grep -E "interface|AvailableSource"'
+r 'busctl --user get-property org.freedesktop.impl.portal.desktop.hyprland /org/freedesktop/portal/desktop org.freedesktop.impl.portal.ScreenCast AvailableSourceTypes'
+r '/usr/libexec/xdg-desktop-portal --version'
+s "pipewire"
+r 'pw-cli info 0 | head -12'
+r 'wpctl status | head -40'
+s "chrome"
+r 'ps -eo pid,args | grep -E "[c]hrome|[c]hromium" | grep -v -- "--type=" | head -5'
+r 'cat ~/.config/chrome-flags.conf ~/.config/chromium-flags.conf 2>&1'
+r 'grep -l -E "ozone|WebRTCPipeWireCapturer|pipewire" ~/.local/share/applications/*.desktop /usr/share/applications/google-chrome*.desktop 2>/dev/null; grep -h "^Exec" /usr/share/applications/google-chrome.desktop ~/.local/share/applications/google-chrome*.desktop 2>/dev/null | head -5'
+for p in ~/.config/google-chrome ~/.config/chromium; do [ -f "$p/Local State" ] && r "python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get(\"browser\",{}).get(\"enabled_labs_experiments\"))' '$p/Local State'"; done
+r 'ls /etc/opt/chrome/policies/managed/ /etc/chromium/policies/managed/ 2>&1; cat /etc/opt/chrome/policies/managed/*.json 2>/dev/null | head -40'
+s "magic"
+r 'command -v magic && magic --version'
+N=60 r 'magic doctor'
+r 'magic share --windows'
+s "logs (last boot, portal/pipewire)"
+N=150 r 'journalctl --user -b --no-pager -o short-monotonic -u xdg-desktop-portal -u xdg-desktop-portal-hyprland -u xdg-desktop-portal-gtk -u xdg-desktop-portal-gnome -u pipewire -u wireplumber | tail -150'
+N=60 r 'journalctl --user -b --no-pager | grep -i -E "portal|screencast|xdph|pipewire|share.?picker" | grep -v -E "^\s*$" | tail -60'
+s "round1 extras"
+r 'systemctl --user is-active graphical-session.target graphical-session-pre.target xdg-desktop-autostart.target'
+N=60 r 'systemctl --user cat xdg-desktop-portal.service xdg-desktop-portal-hyprland.service | grep -E "^(#|\[|Requisite|PartOf|After|Requires|BindsTo|ExecStart)"'
+r 'journalctl --user -b --no-pager | grep -i -E "dependency|Requisite|graphical-session|missing field" | tail -20'
+r 'for p in $(pgrep -f "xdg-desktop-portal|chrome" | head -6); do echo "pid $p $(tr -d "\0" </proc/$p/comm)"; tr "\0" "\n" </proc/$p/environ | grep -E "^(XDG_CURRENT|XDG_SESSION|WAYLAND_DISPLAY|DISPLAY|HYPRLAND_INSTANCE)"; done'
+r 'p=$(command -v hyprland-preview-share-picker || ls /usr/local/bin/hyprland-preview-share-picker 2>/dev/null); [ -n "$p" ] && ls -l --time-style=long-iso "$p" && "$p" --version'
+r 'hyprctl clients -j | head -c 600; echo; hyprctl monitors -j | head -c 400'
+r 'cat ~/.bash_profile ~/.zprofile ~/.profile 2>/dev/null | grep -n -i -E "hypr|uwsm|exec"'
+r 'systemctl is-enabled gdm sddm 2>&1'
+r 'coredumpctl list --no-pager 2>/dev/null | grep -i -E "portal|picker|pipewire|chrome" | tail -5'
+r 'rpm -q --changelog xdg-desktop-portal | head -12'
+r 'systemctl --user is-active hyprland-session.target omarchy-session.target'
+N=40 r 'systemctl --user cat hyprland-session.target omarchy-session.target 2>&1'
+N=60 r 'systemctl --user show xdg-desktop-portal.service xdg-desktop-portal-hyprland.service -p Id -p ActiveState -p SubState -p Result -p Requisite -p PartOf -p Requires -p After -p NRestarts -p FragmentPath'
+r 'hyprctl -j workspaces | head -c 600'
+r 'for p in xdg-desktop-portal xdg-desktop-portal-hyprland hyprland; do rpm -q $p; dnf repoquery --installed --qf "%{name} from_repo=%{from_repo}" $p 2>/dev/null; done'
+T=25 r 'command -v magic >/dev/null && timeout 20 magic share --backend portal --debug 2>&1 | head -30'
+s done
+echo "Saved to $OUT"

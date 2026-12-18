@@ -50,6 +50,7 @@ elif name == "sudo":
         "hyprland", "hyprshot", "hyprpicker", "hyprlock", "hypridle", "waybar",
         "wofi", "mako", "swaybg", "xdg-desktop-portal-hyprland",
         "xdg-desktop-portal-gtk", "polkit-kde",
+        "xdg-desktop-portal", "pipewire", "wireplumber",
     ]
     if allowed_dnf:
         if os.environ.get("FAIL_DNF") and os.environ["FAIL_DNF"] in args:
