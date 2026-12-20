@@ -36,4 +36,4 @@ cmake -B build -DWHISPER_SDL2=ON
 cmake --build build --config Release
 
 echo "✅ Installation complete!"
-echo "➡️  Please place 'transcribe.sh' inside $BASE_DIR and run: chmod +x $BASE_DIR/transcribe.sh"
+echo "➡️  Dictation (SUPER+R) runs 'magic transcribe'; check it with: magic doctor"

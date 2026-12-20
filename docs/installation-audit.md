@@ -179,11 +179,10 @@ change is a deliberate, fully tested choice.
 
 ## A06 — Voice and translation installation is incomplete
 
-**P1/P2 · Confirmed.** Dictation invokes `~/hyprwhspr/transcribe.sh`, but the
-installer merely asks the user to place that script manually:
-[hyprland.lua:89](../config/hypr/hyprland.lua#L89),
-[zzz_hyprwhspr.sh:38](../install/zzz_hyprwhspr.sh#L38).
-The managed source is [bin/transcribe.sh](../bin/transcribe.sh).
+**Resolved (dictation).** SUPER+R and the palette run
+[bin/transcribe.sh](../bin/transcribe.sh), a wrapper around `magic transcribe toggle`
+([hyprland.lua:89](../config/hypr/hyprland.lua#L89)); the installer still builds
+whisper.cpp under `~/hyprwhspr`, which is magic's default `whisper_dir`.
 
 [bindings.lua:19–25](../default/hypr/bindings.lua#L19) references translation and
 Spotlight helpers under `~/.local/bin`, while the installer leaves them in the

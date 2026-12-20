@@ -86,7 +86,7 @@ hl.define_submap("resize", function()
     hl.bind("Return", hl.dsp.submap("reset"))
 end)
 
-hl.bind("SUPER + R", hl.dsp.exec_cmd("~/hyprwhspr/transcribe.sh"))
+hl.bind("SUPER + R", hl.dsp.exec_cmd("~/.local/share/omarchy/bin/transcribe.sh"))
 
 -- Workspace overview grid via hyprtasking (replaces the removed hyprexpo plugin)
 hl.bind("SUPER + E", function() hl.plugin.hyprtasking.toggle("all") end)
