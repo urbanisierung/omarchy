@@ -9,3 +9,5 @@ ln -nsf ~/.local/share/omarchy/config/hypr/hyprland.lua ~/.config/hypr/
 ln -nsf ~/.local/share/omarchy/config/hypr/hypridle.conf ~/.config/hypr/
 ln -nsf ~/.local/share/omarchy/config/waybar/config ~/.config/waybar/
 ln -nsf ~/.local/share/omarchy/config/wofi/config ~/.config/wofi/
+mkdir -p ~/.config/magic
+ln -nsf ~/.local/share/omarchy/config/magic/apps.toml ~/.config/magic/

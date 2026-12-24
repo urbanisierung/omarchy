@@ -96,6 +96,15 @@ hl.bind("B", hl.dsp.exec_cmd([=[printf 'a,b) -- not a comment']=]), { descriptio
         )
         self.assertEqual(data["bindings"][1]["description"], "Print text")
 
+    def test_web_apps_have_names(self):
+        data = self.catalog("""hl.bind("SUPER + Y", hl.dsp.exec_cmd("magic app open youtube"))
+hl.bind("SUPER + ALT + G", hl.dsp.exec_cmd("magic app open google-messages"))
+""")
+        self.assertEqual(
+            [b["description"] for b in data["bindings"]],
+            ["Open YouTube", "Open Google Messages"],
+        )
+
     def test_safe_resolution_does_not_execute_code(self):
         marker = self.home / "must-not-exist"
         data = self.catalog(f"""os.execute("touch {marker}")

@@ -46,6 +46,8 @@ hl.env("GDK_SCALE", "2")
 
 -- Extra bindings
 
+-- Web apps: goes to the open window or starts the app; the list is ~/.config/magic/apps.toml
+
 -- bind = SUPER, A, exec, $webapp="https://chatgpt.com"
 
 -- bind = SUPER SHIFT, A, exec, $webapp="https://grok.com"
@@ -54,11 +56,11 @@ hl.env("GDK_SCALE", "2")
 
 -- bind = SUPER, E, exec, $webapp="https://app.hey.com"
 
-hl.bind("SUPER + Y", hl.dsp.exec_cmd(webapp .. "=\"https://youtube.com/\""))
+hl.bind("SUPER + Y", hl.dsp.exec_cmd("magic app open youtube"))
 
-hl.bind("SUPER + SHIFT + G", hl.dsp.exec_cmd(webapp .. "=\"https://web.whatsapp.com/\""))
+hl.bind("SUPER + SHIFT + G", hl.dsp.exec_cmd("magic app open whatsapp"))
 
-hl.bind("SUPER + ALT + G", hl.dsp.exec_cmd(webapp .. "=\"https://messages.google.com/web/conversations\""))
+hl.bind("SUPER + ALT + G", hl.dsp.exec_cmd("magic app open google-messages"))
 
 -- bind = SUPER, X, exec, $webapp="https://x.com/"
 
