@@ -1,0 +1,22 @@
+# Web apps of `magic app`. After a change run `magic app sync`; Chrome then installs or removes them.
+# `profile = "Work"` picks another Chrome profile, by its name.
+
+[[app]]
+name = "ChatGPT"
+url = "https://chatgpt.com/"
+
+[[app]]
+name = "Grok"
+url = "https://grok.com/"
+
+[[app]]
+name = "YouTube"
+url = "https://www.youtube.com/"
+
+[[app]]
+name = "WhatsApp"
+url = "https://web.whatsapp.com/"
+
+[[app]]
+name = "Google Messages"
+url = "https://messages.google.com/web/conversations"

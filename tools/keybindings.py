@@ -314,6 +314,15 @@ def describe(action, command, combo, submap):
     for needle, category, label in rules:
         if needle in command:
             return category, label, ""
+    app = re.search(r"magic app open ([\w-]+)", command)
+    if app:
+        names = {
+            "chatgpt": "ChatGPT",
+            "youtube": "YouTube",
+            "whatsapp": "WhatsApp",
+        }
+        name = names.get(app[1], app[1].replace("-", " ").title())
+        return "Applications", f"Open {name}", ""
     url = re.search(r"https?://([^/\s\"']+)([^\s\"']*)", command)
     if url:
         name = {

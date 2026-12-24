@@ -103,6 +103,13 @@ maintaining a second list. JSON export is available in the window and through
 See [the shortcut catalog guide](docs/keybindings.md) for discovery rules,
 custom descriptions, JSON fields, and headless usage.
 
+## Web apps
+
+Super+A (ChatGPT), Super+Shift+A (Grok), Super+Y (YouTube), Super+Shift+G (WhatsApp) and Super+Alt+G (Google
+Messages) run `magic app open <name>`: it goes to the app's window, or starts the app. The list is
+`config/magic/apps.toml`; `bin/omarchy-config-link` links it to `~/.config/magic/`. After a change run
+`magic app sync`, and Chrome installs the apps. This needs a magic release with `magic app`.
+
 ## Screen sharing
 
 Chrome window/screen sharing needs the user session target and the portals.

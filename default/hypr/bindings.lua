@@ -24,9 +24,9 @@ hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("python3 ~/.local/bin/translate_man
 
 hl.bind("SUPER + S", hl.dsp.exec_cmd("~/.local/bin/spotlight.sh"))
 
-hl.bind("SUPER + A", hl.dsp.exec_cmd(browser .. " --profile-directory=Default --app=\"https://chatgpt.com\" --name=\"ChatGPT\""))
+hl.bind("SUPER + A", hl.dsp.exec_cmd("magic app open chatgpt"))
 
-hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd(browser .. " --profile-directory=Default --app=\"https://grok.com\" --name=\"Grok\""))
+hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("magic app open grok"))
 
 hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd(terminal .. " -e lazydocker"))
 
